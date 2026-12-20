@@ -1,15 +1,58 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:naqda/app_bottom_navigation_bar.dart';
+import 'package:naqda/about_us_page.dart';
 import 'package:naqda/auth_error_message.dart';
+import 'package:naqda/home_page.dart';
+import 'package:naqda/news_page.dart';
+import 'package:naqda/news_service.dart';
 
-class NaqdHomePage extends StatelessWidget {
-  const NaqdHomePage({super.key, this.user});
+class NaqdHomePage extends StatefulWidget {
+  const NaqdHomePage({
+    super.key,
+    this.user,
+    this.newsService = const NewsService(),
+  });
 
   final User? user;
+  final NewsService newsService;
+
+  @override
+  State<NaqdHomePage> createState() => _NaqdHomePageState();
+}
+
+class _NaqdHomePageState extends State<NaqdHomePage> {
+  int _selectedIndex = 3;
 
   @override
   Widget build(BuildContext context) {
-    final name = user?.displayName;
+    final page = switch (_selectedIndex) {
+      0 => HomePage(
+        user: widget.user,
+        showBottomNavigationBar: false,
+        newsService: widget.newsService,
+      ),
+      1 => NewsPage(service: widget.newsService),
+      2 => const AboutUsPage(),
+      _ => _buildManagementPage(context),
+    };
+
+    return Scaffold(
+      body: page,
+      bottomNavigationBar: AppBottomNavigationBar(
+        selectedIndex: _selectedIndex,
+        includeManagement: true,
+        onDestinationSelected: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _buildManagementPage(BuildContext context) {
+    final name = widget.user?.displayName;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7F9),
@@ -22,7 +65,7 @@ class NaqdHomePage extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
-          if (user != null)
+          if (widget.user != null)
             IconButton(
               tooltip: 'Sign out',
               onPressed: () async {

@@ -1,10 +1,21 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:naqda/about_us_page.dart';
+import 'package:naqda/app_bottom_navigation_bar.dart';
+import 'package:naqda/news_page.dart';
+import 'package:naqda/news_service.dart';
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key, this.user});
+class HomePage extends StatefulWidget {
+  const HomePage({
+    super.key,
+    this.user,
+    this.showBottomNavigationBar = true,
+    this.newsService = const NewsService(),
+  });
 
   final User? user;
+  final bool showBottomNavigationBar;
+  final NewsService newsService;
 
   static const _fishSpecies = [
     _FishSpecies(
@@ -87,7 +98,38 @@ class HomePage extends StatelessWidget {
   ];
 
   @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _selectedIndex = 0;
+
+  @override
   Widget build(BuildContext context) {
+    if (!widget.showBottomNavigationBar) {
+      return _buildHomeScaffold(context);
+    }
+
+    final page = switch (_selectedIndex) {
+      1 => NewsPage(service: widget.newsService),
+      2 => const AboutUsPage(),
+      _ => _buildHomeScaffold(context),
+    };
+
+    return Scaffold(
+      body: page,
+      bottomNavigationBar: AppBottomNavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _buildHomeScaffold(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7F9),
       body: SafeArea(
@@ -131,7 +173,7 @@ class HomePage extends StatelessWidget {
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
-                              user == null ? 'GUEST' : 'SIGNED IN',
+                              widget.user == null ? 'GUEST' : 'SIGNED IN',
                               style: const TextStyle(
                                 color: Color(0xFF0B6D93),
                                 fontSize: 12,
@@ -140,7 +182,7 @@ class HomePage extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (user != null)
+                          if (widget.user != null)
                             IconButton(
                               tooltip: 'Sign out',
                               onPressed: () async {
@@ -215,7 +257,7 @@ class HomePage extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${_fishSpecies.length} species',
+                            '${HomePage._fishSpecies.length} species',
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -225,7 +267,7 @@ class HomePage extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      for (final fish in _fishSpecies) ...[
+                      for (final fish in HomePage._fishSpecies) ...[
                         _FishSpeciesCard(fish: fish),
                         const SizedBox(height: 12),
                       ],

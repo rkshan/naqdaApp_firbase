@@ -1,14 +1,93 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
+import 'package:naqda/about_us_page.dart';
 import 'package:naqda/login.dart';
 import 'package:naqda/home_page.dart';
 import 'package:naqda/get_started_page.dart';
 import 'package:naqda/naqd_homepage.dart';
+import 'package:naqda/news_page.dart';
+import 'package:naqda/news_service.dart';
 import 'package:naqda/role_selection.dart';
 import 'package:naqda/signup.dart';
 
 void main() {
+  testWidgets('about page shows NAQDA overview and support services', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: AboutUsPage()));
+
+    expect(find.text('About Us'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'National Aquaculture Development Authority Act No. 53 of 1998',
+      ),
+      findsOneWidget,
+    );
+    for (final service in [
+      'Smart Farm Management',
+      'Hands-on Training',
+      '24/7 Expert Support',
+      'Awareness & Outreach',
+      'Disease Prevention Kits',
+      'Export Market Guidance',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(service),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(service), findsOneWidget);
+    }
+  });
+
+  testWidgets('news page fetches articles and opens fetched details', (
+    WidgetTester tester,
+  ) async {
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/news.php')) {
+        return http.Response('''
+          <div id="items-container">
+            <div class="news-item">
+              <div class="news-item-image">
+                <img src="uploaddocument/events/example.jpg">
+              </div>
+              <div class="news-item-content">
+                <div class="news-meta"><span>December 15, 2026</span></div>
+                <h3 class="news-title">Live news headline</h3>
+                <p class="news-excerpt">News summary</p>
+                <button class="btn-detail" data-id="7">Read</button>
+              </div>
+            </div>
+          </div>
+          ''', 200);
+      }
+      return http.Response(
+        '<h2>Live news headline</h2><p>Published: 2026-12-15</p>'
+        '<div>Full article text.</div>',
+        200,
+      );
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NewsPage(service: NewsService(client: client)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Live news headline'), findsOneWidget);
+    expect(find.text('News summary'), findsOneWidget);
+
+    await tester.tap(find.text('Live news headline'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Full article text.'), findsOneWidget);
+  });
+
   testWidgets('welcome page includes NAQDA news and onboarding action', (
     WidgetTester tester,
   ) async {
@@ -47,18 +126,19 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(title), findsOneWidget);
-      expect(
-        find.byKey(ValueKey('news-photo-$category')),
-        findsOneWidget,
-      );
+      expect(find.byKey(ValueKey('news-photo-$category')), findsOneWidget);
     }
   });
 
   testWidgets('home page shows fish encyclopedia species', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+    await tester.pumpWidget(
+      MaterialApp(home: HomePage(newsService: _emptyNewsService())),
+    );
 
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationDestination), findsNWidgets(3));
     expect(find.byKey(const ValueKey('home-brand-logo')), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Fish Encyclopedia'),
@@ -184,11 +264,40 @@ void main() {
   testWidgets('NAQDA management page shows farmer and buyer options', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: NaqdHomePage()));
+    await tester.pumpWidget(
+      MaterialApp(home: NaqdHomePage(newsService: _emptyNewsService())),
+    );
 
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationDestination), findsNWidgets(4));
     expect(find.text('NAQDA Management'), findsOneWidget);
     expect(find.text('Manage Farmers'), findsOneWidget);
     expect(find.text('Manage Buyers'), findsOneWidget);
+  });
+
+  testWidgets('bottom navigation switches home categories', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(home: HomePage(newsService: _emptyNewsService())),
+    );
+
+    await tester.tap(find.byType(NavigationDestination).at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('NAQDA News'), findsOneWidget);
+    expect(
+      find.text('There are no news articles available right now.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byType(NavigationDestination).at(2));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('How we support you'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('How we support you'), findsOneWidget);
   });
 
   testWidgets(
@@ -262,4 +371,12 @@ void main() {
     expect(find.text('Public welcome'), findsNothing);
     expect(find.text('Create Account'), findsNothing);
   });
+}
+
+NewsService _emptyNewsService() {
+  return NewsService(
+    client: MockClient(
+      (request) async => http.Response('<div id="items-container"></div>', 200),
+    ),
+  );
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:naqda/about_us_page.dart';
 import 'package:naqda/login.dart';
+import 'package:naqda/news_page.dart';
 import 'package:naqda/role_selection.dart';
 
 class GetStartedPage extends StatelessWidget {
@@ -56,7 +58,7 @@ class GetStartedPage extends StatelessWidget {
                   const SizedBox(height: 24),
                   _buildHero(context, isWideLayout),
                   const SizedBox(height: 48),
-                  _buildNewsSection(),
+                  _buildNewsSection(context),
                   const SizedBox(height: 36),
                   const Center(
                     child: Text(
@@ -113,6 +115,23 @@ class GetStartedPage extends StatelessWidget {
           ],
         ),
         const Spacer(),
+        PopupMenuButton<String>(
+          tooltip: 'Explore NAQDA',
+          onSelected: (destination) {
+            final page = switch (destination) {
+              'about' => const AboutUsPage(),
+              _ => const NewsPage(),
+            };
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (context) => page));
+          },
+          itemBuilder: (context) => const [
+            PopupMenuItem(value: 'about', child: Text('About Us')),
+            PopupMenuItem(value: 'news', child: Text('Latest News')),
+          ],
+          icon: const Icon(Icons.more_vert, color: Color(0xFF0B6D93)),
+        ),
         TextButton.icon(
           onPressed: () => Navigator.of(
             context,
@@ -257,7 +276,7 @@ class GetStartedPage extends StatelessWidget {
     );
   }
 
-  Widget _buildNewsSection() {
+  Widget _buildNewsSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -304,6 +323,17 @@ class GetStartedPage extends StatelessWidget {
               ],
             );
           },
+        ),
+        const SizedBox(height: 18),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (context) => const NewsPage()),
+            ),
+            icon: const Icon(Icons.arrow_forward_rounded),
+            label: const Text('View all news'),
+          ),
         ),
       ],
     );
