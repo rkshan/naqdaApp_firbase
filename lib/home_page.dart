@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:naqda/about_us_page.dart';
 import 'package:naqda/app_bottom_navigation_bar.dart';
+import 'package:naqda/fish_details_page.dart';
 import 'package:naqda/news_page.dart';
 import 'package:naqda/news_service.dart';
 
@@ -23,6 +24,7 @@ class HomePage extends StatefulWidget {
       name: 'Nile Tilapia',
       scientificName: 'Oreochromis niloticus',
       commercialRole: 'Primary freshwater catch across lakes and reservoirs',
+      priceLkrPerKg: 850,
       imageAsset: 'assets/images/fish/nile_tilapia.jpg',
     ),
     _FishSpecies(
@@ -30,6 +32,7 @@ class HomePage extends StatefulWidget {
       name: 'Mozambique Tilapia',
       scientificName: 'Oreochromis mossambicus',
       commercialRole: 'Reservoir fishery',
+      priceLkrPerKg: 750,
       imageAsset: 'assets/images/fish/mozambique_tilapia.jpg',
     ),
     _FishSpecies(
@@ -37,6 +40,7 @@ class HomePage extends StatefulWidget {
       name: 'Common Carp',
       scientificName: 'Cyprinus carpio',
       commercialRole: 'Commercial breeding & inland stocking',
+      priceLkrPerKg: 1200,
       imageAsset: 'assets/images/fish/common_carp.jpg',
     ),
     _FishSpecies(
@@ -44,6 +48,7 @@ class HomePage extends StatefulWidget {
       name: 'Grass Carp',
       scientificName: 'Ctenopharyngodon idella',
       commercialRole: 'Herbivorous control & commercial farm fish',
+      priceLkrPerKg: 950,
       imageAsset: 'assets/images/fish/grass_carp.jpg',
     ),
     _FishSpecies(
@@ -51,6 +56,7 @@ class HomePage extends StatefulWidget {
       name: 'Bighead Carp',
       scientificName: 'Hypophthalmichthys nobilis',
       commercialRole: 'Reservoir fishery',
+      priceLkrPerKg: 1000,
       imageAsset: 'assets/images/fish/bighead_carp.jpg',
     ),
     _FishSpecies(
@@ -58,6 +64,7 @@ class HomePage extends StatefulWidget {
       name: 'Catla',
       scientificName: 'Labeo catla',
       commercialRole: 'Major Indian carp stocked in inland waters',
+      priceLkrPerKg: 1200,
       imageAsset: 'assets/images/fish/catla.jpg',
     ),
     _FishSpecies(
@@ -65,6 +72,7 @@ class HomePage extends StatefulWidget {
       name: 'Rohu',
       scientificName: 'Labeo rohita',
       commercialRole: 'Commercial freshwater food fish',
+      priceLkrPerKg: 1100,
       imageAsset: 'assets/images/fish/rohu.jpg',
     ),
     _FishSpecies(
@@ -72,6 +80,7 @@ class HomePage extends StatefulWidget {
       name: 'Mrigal',
       scientificName: 'Cirrhinus mrigala',
       commercialRole: 'Bottom-dwelling commercial carp',
+      priceLkrPerKg: 900,
       imageAsset: 'assets/images/fish/mrigal.jpg',
     ),
     _FishSpecies(
@@ -79,6 +88,7 @@ class HomePage extends StatefulWidget {
       name: 'Green Chromide (Etroplus)',
       scientificName: 'Etroplus suratensis',
       commercialRole: 'Brackish/freshwater food fish (Karimeen / Pearlspot)',
+      priceLkrPerKg: 1800,
       imageAsset: 'assets/images/fish/green_chromide.jpg',
     ),
     _FishSpecies(
@@ -86,6 +96,7 @@ class HomePage extends StatefulWidget {
       name: 'Striped Snakehead',
       scientificName: 'Channa striata',
       commercialRole: 'Local inland fishing (Lula)',
+      priceLkrPerKg: 1500,
       imageAsset: 'assets/images/fish/striped_snakehead.jpg',
     ),
     _FishSpecies(
@@ -93,6 +104,7 @@ class HomePage extends StatefulWidget {
       name: 'Butter Catfish',
       scientificName: 'Ompok bimaculatus',
       commercialRole: 'Riverine fishery (Walaya)',
+      priceLkrPerKg: 1300,
       imageAsset: 'assets/images/fish/butter_catfish.jpg',
     ),
   ];
@@ -236,7 +248,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Learn about freshwater and brackish-water fish important to Sri Lanka.',
+                        'Explore freshwater and brackish-water fish. Tap a price to view details and buy.',
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.4,
@@ -268,7 +280,23 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(height: 12),
                       for (final fish in HomePage._fishSpecies) ...[
-                        _FishSpeciesCard(fish: fish),
+                        _FishSpeciesCard(
+                          fish: fish,
+                          onPriceTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => FishDetailsPage(
+                                  name: fish.name,
+                                  category: fish.category,
+                                  scientificName: fish.scientificName,
+                                  commercialRole: fish.commercialRole,
+                                  priceLkrPerKg: fish.priceLkrPerKg,
+                                  imageAsset: fish.imageAsset,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                         const SizedBox(height: 12),
                       ],
                     ]),
@@ -284,9 +312,10 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _FishSpeciesCard extends StatelessWidget {
-  const _FishSpeciesCard({required this.fish});
+  const _FishSpeciesCard({required this.fish, required this.onPriceTap});
 
   final _FishSpecies fish;
+  final VoidCallback onPriceTap;
 
   @override
   Widget build(BuildContext context) {
@@ -369,6 +398,46 @@ class _FishSpeciesCard extends StatelessWidget {
                       color: Color(0xFF405E6B),
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: onPriceTap,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE6F5FA),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.sell_outlined,
+                            color: Color(0xFF0B6D93),
+                            size: 16,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Rs. ${fish.priceLkrPerKg} / kg',
+                            style: const TextStyle(
+                              color: Color(0xFF0B6D93),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.arrow_forward_ios,
+                            color: Color(0xFF0B6D93),
+                            size: 12,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -385,6 +454,7 @@ class _FishSpecies {
     required this.name,
     required this.scientificName,
     required this.commercialRole,
+    required this.priceLkrPerKg,
     this.imageAsset,
   });
 
@@ -392,5 +462,6 @@ class _FishSpecies {
   final String name;
   final String scientificName;
   final String commercialRole;
+  final int priceLkrPerKg;
   final String? imageAsset;
 }
