@@ -192,6 +192,44 @@ void main() {
     }
   });
 
+  testWidgets('fish price opens details and requires a buyer login to buy', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomePage(
+          showBottomNavigationBar: false,
+          newsService: _emptyNewsService(),
+        ),
+      ),
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Rs. 850 / kg'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rs. 850 / kg'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fish details'), findsOneWidget);
+    expect(find.text('Indicative price'), findsOneWidget);
+    expect(find.text('Rs. 850 / kg'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Buy as a buyer'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buy as a buyer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Log in - Buyers'), findsOneWidget);
+    expect(find.text('Welcome back, Buyers'), findsOneWidget);
+  });
+
   testWidgets('login page shows branding and form fields', (
     WidgetTester tester,
   ) async {
