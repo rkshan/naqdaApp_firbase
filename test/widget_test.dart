@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:naqda/about_us_page.dart';
+import 'package:naqda/buyer_home_page.dart';
 import 'package:naqda/login.dart';
 import 'package:naqda/home_page.dart';
 import 'package:naqda/get_started_page.dart';
@@ -190,6 +191,21 @@ void main() {
         expect(find.byKey(ValueKey('fish-photo-$fishName')), findsOneWidget);
       }
     }
+  });
+
+  testWidgets('buyer home offers a route to browse fish', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: BuyerHomePage()));
+
+    expect(find.text('Buyer Home'), findsOneWidget);
+    expect(find.text('Welcome to your marketplace'), findsOneWidget);
+    expect(find.text('Browse fish'), findsOneWidget);
+
+    await tester.tap(find.text('Browse fish'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fish Encyclopedia'), findsOneWidget);
   });
 
   testWidgets('fish price opens details and requires a buyer login to buy', (

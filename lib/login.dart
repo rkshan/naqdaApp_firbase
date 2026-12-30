@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:naqda/auth_error_message.dart';
 import 'package:naqda/auth_role_service.dart';
+import 'package:naqda/buyer_home_page.dart';
 import 'package:naqda/home_page.dart';
 import 'package:naqda/naqd_homepage.dart';
 import 'package:naqda/role_selection.dart';
@@ -45,6 +46,8 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
       final page = role == 'NAQDA'
           ? NaqdHomePage(user: credential.user)
+          : role == 'Buyers'
+          ? BuyerHomePage(user: credential.user)
           : HomePage(user: credential.user);
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => page),
