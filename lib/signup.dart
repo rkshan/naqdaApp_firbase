@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:naqda/auth_error_message.dart';
 import 'package:naqda/auth_role_service.dart';
+import 'package:naqda/buyer_home_page.dart';
 import 'package:naqda/home_page.dart';
 import 'package:naqda/login.dart';
 
@@ -63,7 +64,9 @@ class _SignUpPageState extends State<SignUpPage> {
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
-          builder: (context) => HomePage(user: credential.user),
+          builder: (context) => role == 'Buyers'
+              ? BuyerHomePage(user: credential.user)
+              : HomePage(user: credential.user),
         ),
         (route) => false,
       );

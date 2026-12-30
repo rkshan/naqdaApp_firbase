@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:naqda/auth_role_service.dart';
+import 'package:naqda/buyer_home_page.dart';
 import 'package:naqda/firebase_options.dart';
 import 'package:naqda/get_started_page.dart';
 import 'package:naqda/home_page.dart';
@@ -84,7 +85,8 @@ class AuthGate extends StatelessWidget {
             }
             return switch (roleSnapshot.data) {
               'NAQDA' => NaqdHomePage(user: user),
-              'Farmers' || 'Buyers' => HomePage(user: user),
+              'Farmers' => HomePage(user: user),
+              'Buyers' => BuyerHomePage(user: user),
               null => const RoleSelectionPage(),
               _ => const Scaffold(
                 body: Center(
